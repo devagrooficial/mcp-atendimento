@@ -1,0 +1,13 @@
+# Só entra o que a imagem usa: assim nenhum .env ou dado local vai junto.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!db
+!scripts/criar_banco.py
+!docker/entrada.sh
+**/__pycache__
+**/*.pyc
+**/.env*
+**/.DS_Store
