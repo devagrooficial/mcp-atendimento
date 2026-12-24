@@ -6,6 +6,7 @@ import dataclasses
 import json
 import threading
 import uuid
+from collections import deque
 from collections.abc import Iterator
 from typing import Any
 
@@ -13,7 +14,7 @@ import psycopg
 import pytest
 
 from mcp_atendimento.config import Config, ConfigError, carregar
-from mcp_atendimento.limites import Decisao, Limites, texto_espera
+from mcp_atendimento.limites import Decisao, Limites, _falta, texto_espera
 from mcp_atendimento.motor import Motor, Pedido, Resposta
 from mcp_atendimento.servidor import formatar
 from mcp_atendimento.sistema import ConfigSistema, carregar_sistema
@@ -400,3 +401,7 @@ def test_a_chave_da_contagem_usa_o_sistema_do_motor(
     ex = Motor(config, sistema, limites=Espiao(30))
     assert _perguntar(ex, usuarios[0], "p1").ok
     assert visto == [(sistema.sistema, usuarios[0])]
+
+
+def test_hora_arredondada_pelo_banco_nao_passa_da_janela() -> None:
+    assert _falta(deque([100.0000005]), 1, 60.0, 100.0) == 60

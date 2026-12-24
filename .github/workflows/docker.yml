@@ -1,0 +1,23 @@
+name: docker
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mcp-atendimento .
+      - name: Lista as ferramentas sem banco
+        run: python3 docker/conferir.py docker run -i --rm --read-only --network none mcp-atendimento
+      - name: Com banco pela metade, recusa iniciar
+        run: |
+          if docker run -i --rm -e PGHOST=banco mcp-atendimento </dev/null 2>erro.txt; then exit 1; fi
+          grep "Falta a variável" erro.txt
+      - name: Sem root e sem arquivos locais
+        run: |
+          test "$(docker run --rm --entrypoint id mcp-atendimento -u)" = 10001
+          docker run --rm --entrypoint sh mcp-atendimento -c 'test -z "$(find /app -name ".env*" -not -path "*/.venv/*")"'

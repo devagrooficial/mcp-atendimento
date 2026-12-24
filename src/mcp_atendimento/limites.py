@@ -60,7 +60,9 @@ def _falta(fila: deque[float], maximo: int, janela: float, agora: float) -> int:
     """Segundos até a fila voltar a ter espaço (0 se já tem)."""
     if len(fila) < maximo:
         return 0
-    return max(1, math.ceil(fila[len(fila) - maximo] + janela - agora))
+    # O banco arredonda a hora em microssegundos: ela pode voltar um fio depois de `agora`.
+    falta = min(janela, fila[len(fila) - maximo] + janela - agora)
+    return max(1, math.ceil(falta))
 
 
 class Limites:

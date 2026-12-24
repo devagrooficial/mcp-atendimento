@@ -40,6 +40,17 @@ Precisa de [uv](https://docs.astral.sh/uv/) e Postgres local.
 7. Encha com conversas inventadas: `MCP_SEGREDO_DEMO=FICTICIA-... uv run python scripts/conversas_ficticias.py`
 8. Conecte o Claude: [docs/conectar-claude.md](docs/conectar-claude.md)
 
+## Docker
+
+```
+docker build -t mcp-atendimento .
+docker run -i --rm mcp-atendimento
+```
+
+Sem banco, ele abre em **modo de apresentação**: mostra as cinco ferramentas, mas nenhuma tem dados para responder. Com banco, passe as variáveis do `.env.example` com `--env-file` e um `PGHOST` que o contêiner alcance; se faltar alguma obrigatória, ele não inicia.
+
+A imagem fala por stdio, sem login: quem consegue rodá-la usa o papel de `MCP_PAPEL_DEV`. O painel e o modo http seguem só em `127.0.0.1` e não são alcançados de fora do contêiner.
+
 ## Como protege
 
 - **Texto da conversa**: descartado na chegada. Não há coluna no banco para ele.
