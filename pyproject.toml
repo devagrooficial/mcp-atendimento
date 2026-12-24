@@ -1,0 +1,61 @@
+[project]
+name = "mcp-atendimento"
+version = "0.1.0"
+description = "Conector MCP só leitura: o gestor pergunta ao Claude como está o atendimento no WhatsApp da empresa e recebe números."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mcp",
+    "psycopg[binary]>=3.2",
+    "argon2-cffi>=25.1.0",
+    "pyotp>=2.12.5",
+    "cryptography>=48.0.1",
+    "starlette>=1.0",
+    "uvicorn>=0.30",
+    "anyio>=4.0",
+    "pydantic>=2.0",
+    "segno>=1.6.6",
+]
+
+[project.scripts]
+mcp-atendimento = "mcp_atendimento.servidor:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_atendimento"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S106", "S608", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src", "scripts"]
+
+[tool.uv]
+# cryptography >= 49 não publica pacote pronto para Mac Intel (x86_64); 48.x tem.
+constraint-dependencies = ["cryptography<49"]
